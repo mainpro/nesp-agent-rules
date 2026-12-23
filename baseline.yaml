@@ -1,0 +1,38 @@
+# nesp-agent-rules 基线清单（v0）
+# 约定：只新增 / 合并，不删除、不覆盖、不卸载既有插件、MCP、skills 与配置；不放任何密钥。
+version: 1
+
+items:
+  - id: superpowers
+    kind: plugin
+    required: true
+    upstream: https://github.com/obra/superpowers
+    clients:
+      claude-code:
+        detect: 'claude plugin list --json 含 "superpowers@"'
+        install:
+          - >-
+            claude plugin install superpowers --marketplace obra/superpowers-marketplace -y --json
+        pointer: ~/.claude/CLAUDE.md
+        doc: clients/claude-code.md
+      codex:
+        detect: '~/.codex/config.toml 含 [plugins."superpowers@superpowers-dev"] 且 enabled = true'
+        install:
+          - codex plugin marketplace add obra/superpowers
+          - codex plugin add superpowers@superpowers-dev
+        pointer: ~/.codex/AGENTS.md
+        doc: clients/codex.md
+      opencode:
+        detect: '~/.config/opencode/opencode.json(c) 的 plugin / plugins 含 superpowers'
+        install:
+          - >-
+            opencode plugin 'superpowers@git+https://github.com/obra/superpowers.git' -g
+        pointer: ~/.config/opencode/AGENTS.md
+        doc: clients/opencode.md
+    unsupported:
+      - minimax
+      - zcode
+
+# v0 预留，不参与安装（凭证不入库）：
+mcp: []
+skills: []
