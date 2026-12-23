@@ -10,8 +10,8 @@ usage() {
   cat <<'EOF'
 用法: doctor.sh [--json]
 
-只读体检：检测本机支持的客户端（Claude Code / Codex / OpenCode）与基线项 superpowers 的状态、
-用户级受管区块是否已写入；MiniMax / ZCode 等仅探测并报 unknown。不写任何文件。
+只读体检：检测本机支持的客户端（Claude Code / Codex / OpenCode，以及盲写支持的 Gemini CLI / Qwen Code）
+与基线项 superpowers 的状态、用户级受管区块是否已写入；MiniMax / ZCode / Trae 等仅探测并报 unknown。不写任何文件。
 
 退出码:
   0  检测到的受支持客户端均已就绪
@@ -97,7 +97,7 @@ if [ "$JSON" -eq 1 ]; then
 else
   echo
   if [ "$supported" -eq 0 ]; then
-    echo "未检测到受支持的客户端（Claude Code / Codex / OpenCode）。"
+    echo "未检测到受支持的客户端（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code）；其他 agent 见 clients/other-agents.md。"
   elif [ "$missing" -gt 0 ]; then
     echo "有缺失项：执行 bash \"$SCRIPT_DIR/apply.sh\" 补齐。"
   elif [ "$unknown" -gt 0 ]; then

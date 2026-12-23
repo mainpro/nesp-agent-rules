@@ -118,6 +118,24 @@ install_superpowers() {
       echo "  ! OpenCode 自动安装失败（常见原因：无法访问 GitHub）；手动：opencode plugin 'superpowers@git+https://github.com/obra/superpowers.git' -g"
       return 1
       ;;
+    gemini-cli)
+      have gemini || { echo "  ! 未找到 gemini 命令；手动：见 clients/gemini-cli.md"; return 1; }
+      if retry_once gemini extensions install https://github.com/obra/superpowers </dev/null >/dev/null 2>&1; then
+        echo "  + Gemini CLI: 已执行 gemini extensions install ...（盲写，未实测）"
+        return 0
+      fi
+      echo "  ! Gemini CLI 自动安装失败（常见原因：无法访问 GitHub；盲写未实测）；手动：gemini extensions install https://github.com/obra/superpowers"
+      return 1
+      ;;
+    qwen-code)
+      have qwen || { echo "  ! 未找到 qwen 命令；手动：见 clients/qwen-code.md"; return 1; }
+      if retry_once qwen extensions install obra/superpowers </dev/null >/dev/null 2>&1; then
+        echo "  + Qwen Code: 已执行 qwen extensions install obra/superpowers（盲写，未实测）"
+        return 0
+      fi
+      echo "  ! Qwen Code 自动安装失败（可能需要交互选择 superpowers；盲写未实测）；手动：qwen extensions install obra/superpowers 并选择 superpowers"
+      return 1
+      ;;
   esac
   return 1
 }

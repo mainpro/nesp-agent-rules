@@ -1,6 +1,6 @@
 # nesp-agent-rules
 
-团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode）按一句话完成工具自检与补齐，并通过全局规范影响 agent 的行为。
+团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code）按一句话完成工具自检与补齐，并通过全局规范影响 agent 的行为。
 
 > 本仓库只做两件事：**工具基线** + **全局规范**。项目自己的 SOP 放各项目仓库的 `docs/sop/`（第二步），不放在这里。
 
@@ -19,9 +19,12 @@
 1. 拉取（或更新）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
 2. 运行 `scripts/doctor.sh` 做只读检测（本机 agent、基线项状态、用户级受管区块）
 3. 运行 `scripts/apply.sh`，只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
-   - Claude Code / Codex / OpenCode 三家均为官方 CLI 自动安装；不会卸载、覆盖或禁用任何已有插件、skills、MCP、配置
-4. 对检测到的三家客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已存在区块则跳过（重复执行零写入）
+   - Claude Code / Codex / OpenCode：官方 CLI 自动安装，已在本机实测
+   - Gemini CLI / Qwen Code：官方 CLI 自动安装，**盲写未实测**（命令取自 superpowers 官方 README，检测/扩展路径/受管区块路径需实测确认）
+   - 均不会卸载、覆盖或禁用任何已有插件、skills、MCP、配置
+4. 对检测到的受支持客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已存在区块则跳过（重复执行零写入）
 5. 再跑一次检测并输出 before → after 对照；失败或未适配的客户端如实报告并给出手动指引
+   - 其它 superpowers 官方支持的 agent（Cursor / Copilot CLI / Kimi Code 等）见 [`clients/other-agents.md`](clients/other-agents.md)，暂不自动处理
 
 ## 目录结构
 
@@ -40,7 +43,10 @@ nesp-agent-rules/
 │   ├── claude-code.md
 │   ├── codex.md
 │   ├── opencode.md
-│   └── others.md          # MiniMax / ZCode 等：仅探测，报告 unknown
+│   ├── gemini-cli.md      # 盲写，未实测
+│   ├── qwen-code.md       # 盲写，未实测
+│   ├── other-agents.md    # superpowers 官方支持的其它 agent（盲写，暂不自动处理）
+│   └── others.md          # MiniMax / ZCode / Trae：仅探测，报告 unknown
 └── scripts/
     ├── lib.sh             # 公共检测函数
     ├── doctor.sh          # 只读体检（表格 / --json；退出码 0/1/2）
@@ -57,9 +63,12 @@ nesp-agent-rules/
 
 ## 当前范围（v0）
 
-- 基线项：仅 `superpowers`（Claude Code / Codex / OpenCode）
-- 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`
-- MiniMax、ZCode 等：只探测，`unknown`，不写任何配置
+- 基线项：仅 `superpowers`
+  - 已实测：Claude Code / Codex / OpenCode
+  - 盲写未实测：Gemini CLI / Qwen Code（命令取自 superpowers 官方 README）
+  - superpowers 官方支持的其它 agent（Antigravity / Cursor / Devin CLI / Factory Droid / GitHub Copilot CLI / Grok Build CLI / Kimi Code / Pi / Hermes Agent / Muse）：见 `clients/other-agents.md`，暂不自动处理
+- 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`、`~/.gemini/GEMINI.md`（盲写）、`~/.qwen/QWEN.md`（盲写）
+- MiniMax、ZCode、Trae 等：只探测，`unknown`，不写任何配置
 - 暂不做：MCP / 团队 skills 安装（`baseline.yaml` 已预留）、项目 SOP（放各项目仓库）、服务端 Obsidian
 
 ## doctor 输出与退出码
@@ -81,7 +90,7 @@ nesp-agent-rules/
 ## 更新与维护
 
 - 修改基线（新增基线项、改 global 规范）走 MR；合并后对 agent 说上文那句话即可（会 `git pull --ff-only` 更新克隆）。
-- 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`。
+- 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`；盲写候选见 `clients/other-agents.md`。
 
 ## 验收
 

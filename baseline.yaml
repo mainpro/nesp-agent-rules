@@ -29,9 +29,48 @@ items:
             opencode plugin 'superpowers@git+https://github.com/obra/superpowers.git' -g
         pointer: ~/.config/opencode/AGENTS.md
         doc: clients/opencode.md
+      gemini-cli:
+        verified: false  # 盲写：命令取自 superpowers README，未在真实 Gemini CLI 上实测
+        detect: 'gemini extensions list 含 superpowers，或 ~/.gemini/extensions/ 下存在 superpowers 扩展'
+        install:
+          - gemini extensions install https://github.com/obra/superpowers
+        pointer: ~/.gemini/GEMINI.md
+        doc: clients/gemini-cli.md
+      qwen-code:
+        verified: false  # 盲写：命令取自 superpowers README，未在真实 Qwen Code 上实测
+        detect: 'qwen extensions list 含 superpowers，或 ~/.qwen/extensions/ 下存在 superpowers 扩展'
+        install:
+          - qwen extensions install obra/superpowers
+        pointer: ~/.qwen/QWEN.md
+        doc: clients/qwen-code.md
     unsupported:
       - minimax
       - zcode
+      - trae
+
+# 盲写候选：superpowers 官方 README 有官方安装方式，但本机未实测、用户级指令入口未确认；
+# 脚本暂不自动处理（不猜路径、不写配置），详见 clients/other-agents.md。
+unverified_clients:
+  - id: antigravity
+    install: agy plugin install https://github.com/obra/superpowers
+  - id: cursor
+    install: /add-plugin superpowers（在 Cursor Agent chat 中执行）
+  - id: devin-cli
+    install: devin plugins install obra/superpowers
+  - id: factory-droid
+    install: droid plugin marketplace add https://github.com/obra/superpowers && droid plugin install superpowers@superpowers
+  - id: github-copilot-cli
+    install: copilot plugin marketplace add obra/superpowers-marketplace && copilot plugin install superpowers@superpowers-marketplace
+  - id: grok-build-cli
+    install: grok plugin install superpowers@xai-official --trust
+  - id: kimi-code
+    install: /plugins install https://github.com/obra/superpowers
+  - id: pi
+    install: pi install git:github.com/obra/superpowers
+  - id: hermes-agent
+    install: hermes plugins install obra/superpowers --enable
+  - id: muse
+    install: git clone https://github.com/obra/superpowers.git && muse plugins install ./superpowers && muse plugins approve superpowers
 
 # v0 预留，不参与安装（凭证不入库）：
 mcp: []

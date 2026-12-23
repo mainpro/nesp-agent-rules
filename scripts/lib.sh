@@ -9,22 +9,27 @@ BASELINE_VERSION=1
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
 OPENCODE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+GEMINI_DIR="$HOME/.gemini"
+QWEN_DIR="$HOME/.qwen"
 
 TEAM_BEGIN_MARK='<!-- team-baseline:begin -->'
 TEAM_END_MARK='<!-- team-baseline:end -->'
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-supported_clients() { printf '%s\n' claude-code codex opencode; }
-unsupported_clients() { printf '%s\n' minimax zcode; }
+supported_clients() { printf '%s\n' claude-code codex opencode gemini-cli qwen-code; }
+unsupported_clients() { printf '%s\n' minimax zcode trae; }
 
 client_detected() {
   case "$1" in
     claude-code) have claude || [ -d "$CLAUDE_DIR" ] ;;
     codex)       have codex || [ -d "$CODEX_DIR" ] ;;
     opencode)    have opencode || [ -d "$OPENCODE_CONFIG_DIR" ] ;;
+    gemini-cli)  have gemini ;;
+    qwen-code)   have qwen ;;
     minimax)     have mcode || [ -d "$HOME/.minimax" ] ;;
     zcode)       have zcode || [ -d "$HOME/.zcode" ] || [ -d "$HOME/Library/Application Support/ZCode" ] ;;
+    trae)        have trae || [ -d "$HOME/.trae" ] || [ -d "$HOME/Library/Application Support/Trae" ] ;;
     *) return 1 ;;
   esac
 }
@@ -34,6 +39,8 @@ pointer_path() {
     claude-code) echo "$CLAUDE_DIR/CLAUDE.md" ;;
     codex)       echo "$CODEX_DIR/AGENTS.md" ;;
     opencode)    echo "$OPENCODE_CONFIG_DIR/AGENTS.md" ;;
+    gemini-cli)  echo "$GEMINI_DIR/GEMINI.md" ;;
+    qwen-code)   echo "$QWEN_DIR/QWEN.md" ;;
     *) return 1 ;;
   esac
 }
@@ -44,8 +51,37 @@ superpowers_status() {
     claude-code) _sp_claude ;;
     codex)       _sp_codex ;;
     opencode)    _sp_opencode ;;
+    gemini-cli)  _sp_extension gemini "$GEMINI_DIR" "Gemini CLI" ;;
+    qwen-code)   _sp_extension qwen "$QWEN_DIR" "Qwen Code" ;;
     *) echo "unknown|" ;;
   esac
+}
+
+# 盲写：Gemini CLI / Qwen Code 共用扩展检测（优先 CLI 列表，其次扩展目录）
+_sp_extension() {
+  local cli="$1" dir="$2" label="$3" out f
+  if have "$cli"; then
+    out="$("$cli" extensions list 2>/dev/null || true)"
+    if printf '%s' "$out" | grep -qi 'superpowers'; then
+      echo "installed|$cli extensions list"
+      return
+    fi
+    if [ -n "$out" ]; then
+      echo "missing|$cli extensions list"
+      return
+    fi
+  fi
+  for f in "$dir/extensions/superpowers" "$dir/extensions/superpowers"@*; do
+    if [ -e "$f" ]; then
+      echo "installed|$f"
+      return
+    fi
+  done
+  if have "$cli" || [ -d "$dir" ]; then
+    echo "missing|$dir（未发现 superpowers 扩展）"
+  else
+    echo "unknown|未检测到 $label"
+  fi
 }
 
 _sp_claude() {
