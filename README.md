@@ -1,92 +1,92 @@
 # nesp-agent-rules
 
+团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode）用一条命令完成工具自检与补齐，并通过全局规范影响 agent 的行为。
 
+> 本仓库只做两件事：**工具基线** + **全局规范**。项目自己的 SOP 放各项目仓库的 `docs/sop/`（第二步），不放在这里。
 
-## Getting started
+## 一句话用法
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+发给本地任意 agent（或直接在终端执行）：
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git
-git branch -M master
-git push -uf origin master
+```bash
+(git -C ~/.team/baseline pull --ff-only 2>/dev/null || git clone --depth 1 https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git ~/.team/baseline) && bash ~/.team/baseline/scripts/apply.sh
 ```
 
-## Integrate with your tools
+执行完**新开一个会话**（或重启客户端）生效。不确定状态时随时运行只读体检：
 
-- [ ] [Set up project integrations](https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules/-/settings/integrations)
+```bash
+bash ~/.team/baseline/scripts/doctor.sh
+```
 
-## Collaborate with your team
+## 一句话命令会做什么
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+1. 拉取（或更新）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
+2. 只读检测本机 agent 与基线项状态（`doctor.sh`）
+3. 只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
+   - Claude Code / Codex / OpenCode 三家均为官方 CLI 自动安装；不会卸载、覆盖或禁用任何已有插件、skills、MCP、配置
+4. 对检测到的三家客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已存在区块则跳过（重复执行零写入）
+5. 再跑一次检测并输出 before → after 对照；失败或未适配的客户端如实报告并给出手动指引
 
-## Test and Deploy
+## 目录结构
 
-Use the built-in continuous integration in GitLab.
+```
+nesp-agent-rules/
+├── README.md              # 本文件
+├── BOOTSTRAP.md           # 给 agent 的执行手册（步骤、红线、验收）
+├── baseline.yaml          # 唯一基线清单（当前只有 superpowers；预留 mcp / skills）
+├── global/                # 跨项目通用规范（agent 每次任务开始前按索引读取）
+│   ├── README.md
+│   ├── commit.md
+│   ├── review.md
+│   ├── testing.md
+│   └── security.md
+├── clients/               # 各客户端检测 / 安装 / 验证说明
+│   ├── claude-code.md
+│   ├── codex.md
+│   ├── opencode.md
+│   └── others.md          # MiniMax / ZCode 等：仅探测，报告 unknown
+└── scripts/
+    ├── lib.sh             # 公共检测函数
+    ├── doctor.sh          # 只读体检（表格 / --json；退出码 0/1/2）
+    └── apply.sh           # 补齐缺失项 + 追加受管区块（备份、只增、幂等）
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## 原则
 
-***
+- **只增不删**：不删除、不覆盖、不卸载、不禁用任何已有插件、skills、MCP 或配置；同名/冲突项跳过并报告。
+- **幂等**：重复执行结果不变，第二次运行零写入。
+- **不放密钥**：本仓库不存任何 token、密码、内网凭证；MCP 凭证不入库。
+- **只读克隆**：`~/.team/baseline` 只由 git 更新，不手动改。
+- **优先级**：安全红线不可被项目或临时要求放宽；项目规范只能在全局规范基础上加严。
 
-# Editing this README
+## 当前范围（v0）
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- 基线项：仅 `superpowers`（Claude Code / Codex / OpenCode）
+- 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`
+- MiniMax、ZCode 等：只探测，`unknown`，不写任何配置
+- 暂不做：MCP / 团队 skills 安装（`baseline.yaml` 已预留）、项目 SOP（放各项目仓库）、服务端 Obsidian
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## doctor 输出与退出码
 
-## Name
-Choose a self-explaining name for your project.
+`doctor.sh` 只读，不写任何文件。列为 `CLIENT / DETECTED / SUPERPOWERS / POINTER / EVIDENCE`。
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- `0`：检测到的受支持客户端均已就绪
+- `1`：有缺失项，执行 `scripts/apply.sh`
+- `2`：有待人工确认项（unknown / disabled / invalid）或未检测到受支持客户端
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+`--json` 输出给 agent / 脚本解析。
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## apply 选项
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- `--dry-run`：只展示将要做什么，不安装、不写文件、不建备份
+- `--no-install`：不安装 superpowers，只写受管区块
+- `--no-pointer`：不写受管区块，只安装 superpowers
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## 更新与维护
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- 修改基线（新增基线项、改 global 规范）走 MR；合并后各机器执行上文一句话命令即可（`git pull --ff-only` 更新克隆）。
+- 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`。
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 验收
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+见 `BOOTSTRAP.md` 末尾的验收清单（全新机器、已有配置机器、重跑零写入、新会话行为测试、未适配客户端不误报）。
