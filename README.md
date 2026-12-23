@@ -32,7 +32,8 @@
 nesp-agent-rules/
 ├── README.md              # 本文件
 ├── BOOTSTRAP.md           # 给 agent 的执行手册（入口文件；命令、红线、验收都在这里）
-├── baseline.yaml          # 唯一基线清单（当前只有 superpowers；预留 mcp / skills）
+├── baseline.yaml          # 唯一基线清单（当前只有 superpowers；预留 mcp / skills / candidates）
+├── candidates.md          # 候选工具评估（npx skills / Context7；未纳入自动安装）
 ├── global/                # 跨项目通用规范（agent 每次任务开始前按索引读取）
 │   ├── README.md
 │   ├── commit.md
@@ -69,7 +70,8 @@ nesp-agent-rules/
   - superpowers 官方支持的其它 agent（Antigravity / Cursor / Devin CLI / Factory Droid / GitHub Copilot CLI / Grok Build CLI / Kimi Code / Pi / Hermes Agent / Muse）：见 `clients/other-agents.md`，暂不自动处理
 - 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`、`~/.gemini/GEMINI.md`（盲写）、`~/.qwen/QWEN.md`（盲写）
 - MiniMax、ZCode、Trae 等：只探测，`unknown`，不写任何配置
-- 暂不做：MCP / 团队 skills 安装（`baseline.yaml` 已预留）、项目 SOP（放各项目仓库）、服务端 Obsidian
+- 候选工具（不默认安装，评估见 [`candidates.md`](candidates.md)）：`npx skills`（分发团队 skills，暂不需要）、Context7（查最新库文档，优先 `ctx7` CLI + skill、Codex 用 remote MCP URL；可选增强）
+- 暂不做：MCP / 团队 skills 默认安装（`baseline.yaml` 已预留）、项目 SOP（放各项目仓库）、服务端 Obsidian
 
 ## doctor 输出与退出码
 
