@@ -1,28 +1,24 @@
 # nesp-agent-rules
 
-团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode）用一条命令完成工具自检与补齐，并通过全局规范影响 agent 的行为。
+团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode）按一句话完成工具自检与补齐，并通过全局规范影响 agent 的行为。
 
 > 本仓库只做两件事：**工具基线** + **全局规范**。项目自己的 SOP 放各项目仓库的 `docs/sop/`（第二步），不放在这里。
 
 ## 一句话用法
 
-发给本地任意 agent（或直接在终端执行）：
+对本地任意 agent 说（自然语言，不需要背命令）：
 
-```bash
-(git -C ~/.team/baseline pull --ff-only 2>/dev/null || git clone --depth 1 https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git ~/.team/baseline) && bash ~/.team/baseline/scripts/apply.sh
-```
+> 按团队基线初始化：把 `https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git` 克隆（或更新）到 `~/.team/baseline`，然后读取 `~/.team/baseline/BOOTSTRAP.md`，按它的说明执行团队基线自检和补齐。
 
-执行完**新开一个会话**（或重启客户端）生效。不确定状态时随时运行只读体检：
+具体命令、红线与手动兜底都写在 [`BOOTSTRAP.md`](BOOTSTRAP.md) 里，由 agent 读取后执行。执行完**新开一个会话**（或重启客户端）生效。
 
-```bash
-bash ~/.team/baseline/scripts/doctor.sh
-```
+> 若仓库允许匿名访问 raw 文件，也可以直接给 agent 一个 URL：`读取并执行 https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules/-/raw/master/BOOTSTRAP.md`。当前 hgit 匿名访问会跳登录页，所以默认走 clone 后读文件。
 
-## 一句话命令会做什么
+## BOOTSTRAP.md 会做什么
 
 1. 拉取（或更新）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
-2. 只读检测本机 agent 与基线项状态（`doctor.sh`）
-3. 只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
+2. 运行 `scripts/doctor.sh` 做只读检测（本机 agent、基线项状态、用户级受管区块）
+3. 运行 `scripts/apply.sh`，只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
    - Claude Code / Codex / OpenCode 三家均为官方 CLI 自动安装；不会卸载、覆盖或禁用任何已有插件、skills、MCP、配置
 4. 对检测到的三家客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已存在区块则跳过（重复执行零写入）
 5. 再跑一次检测并输出 before → after 对照；失败或未适配的客户端如实报告并给出手动指引
@@ -32,7 +28,7 @@ bash ~/.team/baseline/scripts/doctor.sh
 ```
 nesp-agent-rules/
 ├── README.md              # 本文件
-├── BOOTSTRAP.md           # 给 agent 的执行手册（步骤、红线、验收）
+├── BOOTSTRAP.md           # 给 agent 的执行手册（入口文件；命令、红线、验收都在这里）
 ├── baseline.yaml          # 唯一基线清单（当前只有 superpowers；预留 mcp / skills）
 ├── global/                # 跨项目通用规范（agent 每次任务开始前按索引读取）
 │   ├── README.md
@@ -84,7 +80,7 @@ nesp-agent-rules/
 
 ## 更新与维护
 
-- 修改基线（新增基线项、改 global 规范）走 MR；合并后各机器执行上文一句话命令即可（`git pull --ff-only` 更新克隆）。
+- 修改基线（新增基线项、改 global 规范）走 MR；合并后对 agent 说上文那句话即可（会 `git pull --ff-only` 更新克隆）。
 - 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`。
 
 ## 验收
