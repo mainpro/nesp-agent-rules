@@ -1,20 +1,31 @@
 # 团队全局规范（global）
 
-适用于本团队所有项目、所有客户端 agent（Claude Code / Codex / OpenCode 等）。
+适用于本团队所有项目、所有客户端 agent（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code 等）。
 
 ## 怎么用
 
 - 每次任务开始前先读本索引，按任务类型读取对应文件；规范都很短，按需读。
+- 先看项目仓库根目录的 `AGENTS.md`、`docs/sop/`（如有），再按本索引补全全局规范。
 - 项目自己的 SOP 在项目仓库的 `docs/sop/`，与全局冲突时：
   - 项目规范**更严** → 按项目；
   - 涉及 [security.md](security.md) 的红线 → 红线不可放宽。
-- 本目录由基线仓库维护，修改走 MR；不要在本机 clone 里直接改。
+- 本目录由基线仓库维护，修改走 MR；不要在本机 `~/.team/baseline` clone 里直接改。
+
+## 工作方式（所有任务默认遵守）
+
+1. **先读再动**：读任务相关代码、项目 SOP 与适用规范；不清楚就问，或先说明假设再继续。
+2. **小步聚焦**：只改任务相关文件；不顺手重构、不删无关代码；发现额外问题先报告，不擅自扩大改动。
+3. **先计划后动手**：多文件改动、行为变更、破坏性操作前，先说清打算改什么、怎么验证；破坏性操作先征得用户明确确认。
+4. **验证后再说完成**：按 [testing.md](testing.md) 跑受影响范围的测试 / lint / typecheck / build；没跑就如实说明验证到什么程度。
+5. **不编造**：不编造文件路径、命令输出、测试结果或 API；不确定就查代码/文档或问人。
+6. **保留用户改动**：不回滚、不覆盖用户未要求修改的工作区内容；提交/推送只在任务或项目要求、或用户同意时进行（遵守 [commit.md](commit.md)）。
+7. **汇报**：结束后简洁汇报改动清单、验证命令与结果、遗留风险 / 未完成项（默认中文，除非项目另有要求）。
 
 ## 索引
 
 | 文件 | 什么时候读 | 关键要求 |
 |---|---|---|
-| [commit.md](commit.md) | 准备提交、写 commit message 时 | 小步提交；Conventional Commits；不提交密钥/无关文件 |
-| [testing.md](testing.md) | 写代码、修 bug、提交前 | 先写失败测试；修 bug 加回归测试；提交前跑相关测试 |
-| [review.md](review.md) | 提交前自检、开 PR、回复评审 | 自检 diff；PR 写清 why / 怎么验证；逐条回应评审 |
-| [security.md](security.md) | 始终（红线） | 不提交/不打印密钥；不做破坏性操作；不绕过权限 |
+| [commit.md](commit.md) | 准备提交、写 commit message 时 | 只提交本任务改动；Conventional Commits；不提交密钥/无关文件 |
+| [testing.md](testing.md) | 写代码、修 bug、提交前 | 新功能带测试；修 bug 加回归测试（先失败后通过）；提交前跑相关测试 |
+| [review.md](review.md) | 提交前自检、开 PR、回复评审 | 自检 diff；PR 写清 why / 怎么验证 / 风险；逐条回应评审 |
+| [security.md](security.md) | 始终（红线） | 不泄露密钥；不做破坏性操作；不绕过权限；不把敏感数据发给外部服务 |

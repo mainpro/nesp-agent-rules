@@ -72,6 +72,17 @@ unverified_clients:
   - id: muse
     install: git clone https://github.com/obra/superpowers.git && muse plugins install ./superpowers && muse plugins approve superpowers
 
+# 候选工具（评估见 candidates.md；未纳入 v0 自动安装）：
+candidates:
+  - id: npx-skills
+    purpose: 分发团队 skills（SKILL.md）
+    status: 候选，暂不需要（等第一批团队 skills 出现时接入）
+    doc: candidates.md
+  - id: context7
+    purpose: 查询最新库文档（优先 ctx7 CLI+skill；Codex 用 remote MCP URL）
+    status: 候选，可选增强（外部服务 + 每人 API key；先试用再定）
+    doc: candidates.md
+
 # v0 预留，不参与安装（凭证不入库）：
 mcp: []
 skills: []
