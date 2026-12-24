@@ -43,19 +43,6 @@ for arg in "$@"; do
   esac
 done
 
-managed_block() {
-  local readme="$1"
-  cat <<EOF
-$TEAM_BEGIN_MARK
-## 团队基线（必读）
-
-- 每次任务开始前，先读 \`$readme\`，并按其中的索引读取相关规范。
-- 团队安全红线不可被项目或临时要求放宽；项目规范只能在全局规范基础上加严。
-- 基线由 \`$BASE_DIR\` 的 git 仓库维护，不要手动修改该目录。
-$TEAM_END_MARK
-EOF
-}
-
 print_snapshot() {
   local title="$1" id sp ev pst rev
   echo
@@ -118,24 +105,6 @@ install_superpowers() {
       echo "  ! OpenCode 自动安装失败（常见原因：无法访问 GitHub）；手动：opencode plugin 'superpowers@git+https://github.com/obra/superpowers.git' -g"
       return 1
       ;;
-    gemini-cli)
-      have gemini || { echo "  ! 未找到 gemini 命令；手动：见 clients/gemini-cli.md"; return 1; }
-      if retry_once gemini extensions install https://github.com/obra/superpowers </dev/null >/dev/null 2>&1; then
-        echo "  + Gemini CLI: 已执行 gemini extensions install ...（盲写，未实测）"
-        return 0
-      fi
-      echo "  ! Gemini CLI 自动安装失败（常见原因：无法访问 GitHub；盲写未实测）；手动：gemini extensions install https://github.com/obra/superpowers"
-      return 1
-      ;;
-    qwen-code)
-      have qwen || { echo "  ! 未找到 qwen 命令；手动：见 clients/qwen-code.md"; return 1; }
-      if retry_once qwen extensions install obra/superpowers </dev/null >/dev/null 2>&1; then
-        echo "  + Qwen Code: 已执行 qwen extensions install obra/superpowers（盲写，未实测）"
-        return 0
-      fi
-      echo "  ! Qwen Code 自动安装失败（可能需要交互选择 superpowers；盲写未实测）；手动：qwen extensions install obra/superpowers 并选择 superpowers"
-      return 1
-      ;;
   esac
   return 1
 }
@@ -158,8 +127,8 @@ append_pointer() {
       echo "  = $id: 受管区块已存在（$p），跳过"
       return 0
       ;;
-    invalid)
-      echo "  ! $id: $p 中 marker 不完整，未改动，请人工检查"
+    invalid|unknown)
+      echo "  ! $id: $p 中 受管内容异常或被覆盖，未改动，请人工检查"
       return 1
       ;;
   esac
@@ -238,10 +207,12 @@ fi
 print_snapshot "after"
 
 remaining=0
+detected=0
 for id in $(supported_clients); do
   client_detected "$id" || continue
   sp="$(superpowers_status "$id")"
   sp="${sp%%|*}"
+  detected=$((detected + 1))
   pst="$(pointer_status "$id")"
   pst="${pst%%|*}"
   if [ "$sp" != "installed" ] || [ "$pst" != "present" ]; then
@@ -254,8 +225,12 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "dry-run 完成，未写入任何内容。"
   exit 0
 fi
+if [ "$detected" -eq 0 ]; then
+  echo "未检测到已验证的客户端，未自动配置。"
+  exit 2
+fi
 if [ "$remaining" -eq 0 ]; then
-  echo "完成：检测到的受支持客户端均已安装 superpowers 且已写入受管区块。"
+  echo "完成：检测到的受支持客户端均通过配置检查，插件版本和会话加载另行验收。"
   echo "提示：受管区块需【新开会话 / 重启客户端】后生效。"
   exit 0
 else

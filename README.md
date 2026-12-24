@@ -1,6 +1,6 @@
 # nesp-agent-rules
 
-团队 Agent 基线（v0）：让每个 C 端 agent（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code）按一句话完成工具自检与补齐，并通过全局规范影响 agent 的行为。
+团队 Agent 基线：让每个 C 端 agent（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code）按一句话完成工具自检与补齐，并通过全局规范影响 agent 的行为。
 
 > 本仓库只做两件事：**工具基线** + **全局规范**。项目自己的 SOP 放各项目仓库的 `docs/sop/`（第二步），不放在这里。
 
@@ -14,15 +14,17 @@
 
 `BOOTSTRAP.md` 里的具体命令、红线与手动兜底由 agent 读取后执行；它会先把本仓库克隆（或更新）到 `~/.team/baseline`。执行完**新开一个会话**（或重启客户端）生效。
 
+正式推广将链接中的 `main` 换成已审核的完整提交 SHA。main 适合试用。固定团队仓库版本不会固定上游插件，暂不自动升级已安装插件。回退到较老版本需要单独审核，禁止强制重置。
+
 ## BOOTSTRAP.md 会做什么
 
 1. 拉取（或更新）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
 2. 运行 `scripts/doctor.sh` 做只读检测（本机 agent、基线项状态、用户级受管区块）
 3. 运行 `scripts/apply.sh`，只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
    - Claude Code / Codex / OpenCode：官方 CLI 自动安装，已在本机实测
-   - Gemini CLI / Qwen Code：官方 CLI 自动安装，**盲写未实测**（命令取自 superpowers 官方 README，检测/扩展路径/受管区块路径需实测确认）
+   - Gemini CLI / Qwen Code：只报告，**未实测，不自动安装或写区块**（命令取自 superpowers 官方 README，检测/扩展路径/受管区块路径需实测确认）
    - 均不会卸载、覆盖或禁用任何已有插件、skills、MCP、配置
-4. 对检测到的受支持客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已存在区块则跳过（重复执行零写入）
+4. 对检测到的受支持客户端，在其用户级指令文件末尾**只追加**一个受管区块（带 marker）：红线摘要 + 指向 `~/.team/baseline/global/README.md`；已有文件先备份到 `~/.team/backups/<时间戳>/`；已有一致区块则跳过，冲突只报告（重复执行零写入）
 5. 再跑一次检测并输出 before → after 对照；失败或未适配的客户端如实报告并给出手动指引
    - 其它 superpowers 官方支持的 agent（Cursor / Copilot CLI / Kimi Code 等）见 [`clients/other-agents.md`](clients/other-agents.md)，暂不自动处理
 
@@ -62,13 +64,13 @@ nesp-agent-rules/
 - **只读克隆**：`~/.team/baseline` 只由 git 更新，不手动改。
 - **优先级**：安全红线不可被项目或临时要求放宽；项目规范只能在全局规范基础上加严。
 
-## 当前范围（v0）
+## 当前范围
 
 - 基线项：仅 `superpowers`
   - 已实测：Claude Code / Codex / OpenCode
   - 盲写未实测：Gemini CLI / Qwen Code（命令取自 superpowers 官方 README）
   - superpowers 官方支持的其它 agent（Antigravity / Cursor / Devin CLI / Factory Droid / GitHub Copilot CLI / Grok Build CLI / Kimi Code / Pi / Hermes Agent / Muse）：见 `clients/other-agents.md`，暂不自动处理
-- 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`、`~/.gemini/GEMINI.md`（盲写）、`~/.qwen/QWEN.md`（盲写）
+- 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`
 - MiniMax、ZCode、Trae 等：只探测，`unknown`，不写任何配置
 - 候选工具（不默认安装，评估见 [`candidates.md`](candidates.md)）：`npx skills`（分发团队 skills，暂不需要）、Context7（查最新库文档，优先 `ctx7` CLI + skill、Codex 用 remote MCP URL；可选增强）
 - 暂不做：MCP / 团队 skills 默认安装（`baseline.yaml` 已预留）、项目 SOP（放各项目仓库）、服务端 Obsidian
@@ -77,7 +79,7 @@ nesp-agent-rules/
 
 `doctor.sh` 只读，不写任何文件。列为 `CLIENT / DETECTED / SUPERPOWERS / POINTER / EVIDENCE`。
 
-- `0`：检测到的受支持客户端均已就绪
+- `0`：检测到的受支持客户端通过静态配置检查
 - `1`：有缺失项，执行 `scripts/apply.sh`
 - `2`：有待人工确认项（unknown / disabled / invalid）或未检测到受支持客户端
 
@@ -91,9 +93,17 @@ nesp-agent-rules/
 
 ## 更新与维护
 
-- 修改基线（新增基线项、改 global 规范）走 PR；合并后对 agent 说上文那句话即可（会 `git pull --ff-only` 更新克隆）。
+- 修改基线（新增基线项、改 global 规范）走 PR；合并后对 agent 说上文那句话即可（按 BOOTSTRAP 固定版本并仅快进更新）。
 - 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`；盲写候选见 `clients/other-agents.md`。
 
 ## 验收
 
 见 `BOOTSTRAP.md` 末尾的验收清单（全新机器、已有配置机器、重跑零写入、新会话行为测试、未适配客户端不误报）。
+
+
+## 维护与发布验证
+
+- `baseline.yaml` 的 version 和 clients 下 verified 是脚本读取的开关，保留现有缩进和布尔写法。安装与探测由 Shell 适配器实现，不执行清单内字符串。新客户端要先补适配和实测记录。
+- `python3 tests/test_setup.py` 使用隔离目录和模拟 CLI。发布前跑完并按 [行为验收](tests/behavior.md) 记录真实客户端结果，审查后分发 SHA。
+- doctor 的版本来自 Claude CLI 可解析的已启用插件元数据，其他情况为 unverified。缺失证据时不能声称版本已统一。退出码 0 只代表静态配置检查通过。
+- invalid 包括重复、过期、修改过的区块、指令文件软链接和 Codex override。先核对来源与个人配置，再由用户决定如何合并。禁止自动覆盖。
