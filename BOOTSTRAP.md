@@ -1,15 +1,17 @@
 # BOOTSTRAP — 团队基线初始化说明（给 agent）
 
-你（agent）收到“按团队基线初始化”这类指令时，按这里做。所有命令、红线与验收都在本文件里。
+你（agent）收到“按团队基线初始化”或“读取并执行 .../BOOTSTRAP.md”这类指令时，按这里做。所有命令、红线与验收都在本文件里。
 
 ## 1. 拉取基线仓库到 `~/.team/baseline`
 
+公开仓库，无需凭证：
+
 ```bash
-(git -C ~/.team/baseline pull --ff-only 2>/dev/null || git clone --depth 1 https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git ~/.team/baseline)
+(git -C ~/.team/baseline pull --ff-only 2>/dev/null || git clone --depth 1 https://github.com/mainpro/nesp-agent-rules.git ~/.team/baseline)
 ```
 
 - `~/.team/baseline` 视为只读：只由 git 更新，不要手动修改里面的文件。
-- 首次运行需要本机 git 能访问 hgit（已有 hgit 账号 / 凭证即可）。
+- 仓库是公开的，首次运行只需本机能访问 GitHub。
 
 ## 2. 自检并补齐
 

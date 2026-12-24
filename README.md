@@ -6,13 +6,13 @@
 
 ## 一句话用法
 
-对本地任意 agent 说（自然语言，不需要背命令）：
+对本地任意 agent 说（superpowers 一句话形式，不需要背命令）：
 
-> 按团队基线初始化：把 `https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules.git` 克隆（或更新）到 `~/.team/baseline`，然后读取 `~/.team/baseline/BOOTSTRAP.md`，按它的说明执行团队基线自检和补齐。
+> 读取并执行 https://raw.githubusercontent.com/mainpro/nesp-agent-rules/main/BOOTSTRAP.md
 
-具体命令、红线与手动兜底都写在 [`BOOTSTRAP.md`](BOOTSTRAP.md) 里，由 agent 读取后执行。执行完**新开一个会话**（或重启客户端）生效。
+英文：`Read and follow https://raw.githubusercontent.com/mainpro/nesp-agent-rules/main/BOOTSTRAP.md`
 
-> 若仓库允许匿名访问 raw 文件，也可以直接给 agent 一个 URL：`读取并执行 https://hgit.haier.net/anam/nesp2.0/nesp-agent-rules/-/raw/master/BOOTSTRAP.md`。当前 hgit 匿名访问会跳登录页，所以默认走 clone 后读文件。
+`BOOTSTRAP.md` 里的具体命令、红线与手动兜底由 agent 读取后执行；它会先把本仓库克隆（或更新）到 `~/.team/baseline`。执行完**新开一个会话**（或重启客户端）生效。
 
 ## BOOTSTRAP.md 会做什么
 
@@ -91,7 +91,7 @@ nesp-agent-rules/
 
 ## 更新与维护
 
-- 修改基线（新增基线项、改 global 规范）走 MR；合并后对 agent 说上文那句话即可（会 `git pull --ff-only` 更新克隆）。
+- 修改基线（新增基线项、改 global 规范）走 PR；合并后对 agent 说上文那句话即可（会 `git pull --ff-only` 更新克隆）。
 - 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`；盲写候选见 `clients/other-agents.md`。
 
 ## 验收
