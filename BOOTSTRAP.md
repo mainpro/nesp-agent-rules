@@ -4,14 +4,20 @@
 
 ## 1. 拉取基线仓库到 `~/.team/baseline`
 
-公开仓库，无需凭证：
+全新机器直接克隆；已有旧克隆则把 `origin` 切到 GitHub 并更新到 `main`：
 
 ```bash
-(git -C ~/.team/baseline pull --ff-only 2>/dev/null || git clone --depth 1 https://github.com/mainpro/nesp-agent-rules.git ~/.team/baseline)
+if [ -d ~/.team/baseline/.git ]; then
+  git -C ~/.team/baseline remote set-url origin https://github.com/mainpro/nesp-agent-rules.git
+  git -C ~/.team/baseline fetch --depth 1 origin main
+  git -C ~/.team/baseline checkout -q -B main FETCH_HEAD
+else
+  git clone --depth 1 https://github.com/mainpro/nesp-agent-rules.git ~/.team/baseline
+fi
 ```
 
 - `~/.team/baseline` 视为只读：只由 git 更新，不要手动修改里面的文件。
-- 仓库是公开的，首次运行只需本机能访问 GitHub。
+- 仓库是公开的，只需本机能访问 GitHub。
 
 ## 2. 自检并补齐
 
