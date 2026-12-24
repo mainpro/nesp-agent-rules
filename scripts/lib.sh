@@ -4,7 +4,18 @@
 
 [ -n "${HOME:-}" ] || HOME="$(cd ~ && pwd)"
 
-BASELINE_VERSION=1
+BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+MANIFEST="$SCRIPT_DIR/../baseline.yaml"
+BASELINE_VERSION="$(awk '/^version: [0-9]+$/ { print $2 }' "$MANIFEST")"
+[ "$BASELINE_VERSION" = 2 ] || { echo "基线版本缺失或不支持" >&2; exit 64; }
+
+# 只接受固定缩进、单个 superpowers 项的布尔开关。未知格式不授予写权限。
+verified_clients="$(awk '
+  /^  - id: / { plugin = ($3 == "superpowers"); clients = 0 }
+  /^    [^ ]/ { clients = plugin && $1 == "clients:" }
+  clients && /^      [a-z-]+:/ { id = substr($1, 1, length($1)-1) }
+  clients && /^        verified: true *(#.*)?$/ { print id }
+' "$MANIFEST")"
 
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
@@ -17,8 +28,18 @@ TEAM_END_MARK='<!-- team-baseline:end -->'
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-supported_clients() { printf '%s\n' claude-code codex opencode gemini-cli qwen-code; }
-unsupported_clients() { printf '%s\n' minimax zcode trae; }
+list_clients() {
+  local id
+  for id in claude-code codex opencode gemini-cli qwen-code; do
+    if printf '%s\n' "$verified_clients" | grep -Fxq "$id"; then
+      if [ "$1" = verified ]; then echo "$id"; fi
+    elif [ "$1" = manual ]; then
+      echo "$id"
+    fi
+  done
+}
+supported_clients() { list_clients verified; }
+unsupported_clients() { list_clients manual; printf '%s\n' minimax zcode trae; }
 
 client_detected() {
   case "$1" in
@@ -88,6 +109,10 @@ _sp_claude() {
   local out f="$CLAUDE_DIR/plugins/installed_plugins.json" st=""
   if have claude; then
     out="$(claude plugin list --json 2>/dev/null || true)"
+    if printf '%s' "$out" | grep -Eq '^[[:space:]]*\[[[:space:]]*\][[:space:]]*$'; then
+      echo "missing|claude plugin list"
+      return
+    fi
     if printf '%s' "$out" | grep -q '"id"'; then
       if have python3; then
         st="$(printf '%s' "$out" | python3 -c '
@@ -97,13 +122,17 @@ try:
 except Exception:
     sys.exit(0)
 found = enabled = False
+version = "unverified"
 for x in (data if isinstance(data, list) else []):
     if str(x.get("id", "")).startswith("superpowers@"):
         found = True
         if x.get("enabled", True):
             enabled = True
+            import re
+            if re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", str(x.get("version"))):
+                version = x["version"]
 if found:
-    print("installed" if enabled else "disabled")
+    print("installed|claude plugin list|" + version if enabled else "disabled")
 else:
     print("missing")
 ' 2>/dev/null)"
@@ -115,7 +144,10 @@ else:
           st="missing"
         fi
       fi
-      echo "$st|claude plugin list"
+      case "$st" in
+        installed\|*) echo "$st" ;;
+        *) echo "$st|claude plugin list" ;;
+      esac
       return
     fi
   fi
@@ -136,7 +168,7 @@ _sp_codex() {
     if awk '
       /^\[plugins\."superpowers@/ { inside = 1; next }
       /^\[/ { inside = 0 }
-      inside && /enabled[[:space:]]*=[[:space:]]*true/ { ok = 1 }
+      inside && /^[[:space:]]*enabled[[:space:]]*=[[:space:]]*true[[:space:]]*(#.*)?$/ { ok = 1 }
       END { exit(ok ? 0 : 1) }
     ' "$f"; then
       echo "installed|$f"
@@ -175,22 +207,35 @@ _sp_opencode() {
   fi
 }
 
-# 输出 "status|path"；status: present | missing | invalid
+managed_block() {
+  local readme="$1"
+  cat <<EOF
+$TEAM_BEGIN_MARK
+## 团队基线（必读）
+
+- 每次任务开始前，先读 \`$readme\`，并按其中的索引读取相关规范。
+- 团队安全红线不可被项目或临时要求放宽；项目规范只能在全局规范基础上加严。
+- 基线由 \`$BASE_DIR\` 的 git 仓库维护，不要手动修改该目录。
+$TEAM_END_MARK
+EOF
+}
+
+# 仅完整、唯一且正文一致的区块算生效候选。冲突一律留给用户处理。
 pointer_status() {
-  local p
+  local p actual expected
   p="$(pointer_path "$1")" || { echo "unknown|"; return; }
-  if [ -f "$p" ]; then
-    local b=0 e=0
-    grep -Fq "$TEAM_BEGIN_MARK" "$p" && b=1
-    grep -Fq "$TEAM_END_MARK" "$p" && e=1
-    if [ "$b" -eq 1 ] && [ "$e" -eq 1 ]; then
-      echo "present|$p"
-    elif [ "$b" -eq 1 ] || [ "$e" -eq 1 ]; then
-      echo "invalid|$p"
-    else
-      echo "missing|$p"
-    fi
-  else
+  if [ -L "$p" ] || { [ -e "$p" ] && { [ ! -f "$p" ] || [ ! -r "$p" ]; }; } ||
+     { [ "$1" = codex ] && [ -s "$CODEX_DIR/AGENTS.override.md" ]; }; then
+    echo "invalid|$p"
+  elif [ ! -f "$p" ] || ! grep -Fq 'team-baseline:' "$p"; then
     echo "missing|$p"
+  else
+    expected="$(managed_block "$(cd "$SCRIPT_DIR/.." && pwd)/global/README.md")"
+    actual="$(sed -n '/team-baseline:begin/,/team-baseline:end/p' "$p")"
+    if [ -f "$BASE_DIR/global/README.md" ] && [ "$(grep -Fc 'team-baseline:' "$p")" = 2 ] && [ "$actual" = "$expected" ]; then
+      echo "present|$p"
+    else
+      echo "invalid|$p"
+    fi
   fi
 }

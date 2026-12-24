@@ -10,11 +10,11 @@ usage() {
   cat <<'EOF'
 用法: doctor.sh [--json]
 
-只读体检：检测本机支持的客户端（Claude Code / Codex / OpenCode，以及盲写支持的 Gemini CLI / Qwen Code）
+只读体检：检测本机支持的客户端（Claude Code / Codex / OpenCode，Gemini CLI / Qwen Code 默认只报告）
 与基线项 superpowers 的状态、用户级受管区块是否已写入；MiniMax / ZCode / Trae 等仅探测并报 unknown。不写任何文件。
 
 退出码:
-  0  检测到的受支持客户端均已就绪
+  0  检测到的受支持客户端均通过静态配置检查，版本与会话生效需另验
   1  存在缺失项（执行 scripts/apply.sh 补齐）
   2  存在 unknown / disabled / invalid 等需人工确认项，或未检测到受支持客户端
 
@@ -22,6 +22,10 @@ usage() {
   --json      输出 JSON
   -h, --help  显示本帮助
 EOF
+}
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr '[:cntrl:]' ' '
 }
 
 JSON=0
@@ -49,6 +53,8 @@ for id in $(supported_clients); do
 
   sp="$(superpowers_status "$id")"
   ev="${sp#*|}"
+  version=unverified
+  case "$ev" in "claude plugin list|"*) version="${ev#*|}"; ev="${ev%%|*}" ;; esac
   sp="${sp%%|*}"
   ptr="$(pointer_status "$id")"
   ppath="${ptr#*|}"
@@ -66,9 +72,9 @@ for id in $(supported_clients); do
   esac
 
   if [ "$JSON" -eq 0 ]; then
-    printf '%-12s %-8s %-11s %-8s %s\n' "$id" yes "$sp" "$ptr" "$ev"
+    printf '%-12s %-8s %-11s %-8s %s\n' "$id" yes "$sp" "$ptr" "$ev ($version)"
   fi
-  json_clients="${json_clients}${sep}{\"id\":\"$id\",\"supported\":true,\"superpowers\":{\"status\":\"$sp\",\"evidence\":\"$ev\"},\"pointer\":{\"status\":\"$ptr\",\"path\":\"$ppath\"}}"
+  json_clients="${json_clients}${sep}{\"id\":\"$id\",\"supported\":true,\"superpowers\":{\"status\":\"$sp\",\"version\":\"$version\",\"evidence\":\"$(json_escape "$ev")\"},\"pointer\":{\"status\":\"$ptr\",\"path\":\"$(json_escape "$ppath")\"}}"
   sep=","
 done
 
@@ -97,13 +103,13 @@ if [ "$JSON" -eq 1 ]; then
 else
   echo
   if [ "$supported" -eq 0 ]; then
-    echo "未检测到受支持的客户端（Claude Code / Codex / OpenCode / Gemini CLI / Qwen Code）；其他 agent 见 clients/other-agents.md。"
+    echo "未检测到受支持的客户端（Claude Code / Codex / OpenCode）；其他 agent 见 clients/other-agents.md。"
   elif [ "$missing" -gt 0 ]; then
     echo "有缺失项：执行 bash \"$SCRIPT_DIR/apply.sh\" 补齐。"
   elif [ "$unknown" -gt 0 ]; then
     echo "有需人工确认项（见上表 unknown / disabled / invalid）。"
   else
-    echo "所有检测到的受支持客户端均已就绪。"
+    echo "所有检测到的受支持客户端均通过静态配置检查，版本与会话生效需另验。"
   fi
   echo "注意：受管区块写入后需【新开会话 / 重启客户端】才生效。"
 fi

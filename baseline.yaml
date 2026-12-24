@@ -1,6 +1,6 @@
-# nesp-agent-rules 基线清单（v0）
+# version 和 superpowers.clients 下的 verified 控制执行范围。detect/install 是适配说明，禁止 eval。
 # 约定：只新增 / 合并，不删除、不覆盖、不卸载既有插件、MCP、skills 与配置；不放任何密钥。
-version: 1
+version: 2
 
 items:
   - id: superpowers
@@ -9,6 +9,7 @@ items:
     upstream: https://github.com/obra/superpowers
     clients:
       claude-code:
+        verified: true
         detect: 'claude plugin list --json 含 "superpowers@"'
         install:
           - >-
@@ -16,6 +17,7 @@ items:
         pointer: ~/.claude/CLAUDE.md
         doc: clients/claude-code.md
       codex:
+        verified: true
         detect: '~/.codex/config.toml 含 [plugins."superpowers@superpowers-dev"] 且 enabled = true'
         install:
           - codex plugin marketplace add obra/superpowers
@@ -23,6 +25,7 @@ items:
         pointer: ~/.codex/AGENTS.md
         doc: clients/codex.md
       opencode:
+        verified: true
         detect: '~/.config/opencode/opencode.json(c) 的 plugin / plugins 含 superpowers'
         install:
           - >-
