@@ -78,7 +78,7 @@ superpowers_status() {
   esac
 }
 
-# 盲写：Gemini CLI / Qwen Code 共用扩展检测（优先 CLI 列表，其次扩展目录）
+# 仅报告（未实测）：Gemini CLI / Qwen Code 共用扩展检测（优先 CLI 列表，其次扩展目录）
 _sp_extension() {
   local cli="$1" dir="$2" label="$3" out f
   if have "$cli"; then
