@@ -39,6 +39,19 @@
 - `~/.team/baseline` 视为只读：只由 git 更新，不要手动修改里面的文件。
 - 仓库是公开的，只需本机能访问 GitHub。
 
+### 旧 hgit 克隆一次性迁移
+
+若本机 `~/.team/baseline` 还指向旧 hgit 仓库或是浅克隆，上面的脚本会停下。确认目录干净且用户同意后，一次性迁移：
+
+```sh
+git -C "$HOME/.team/baseline" remote set-url origin https://github.com/mainpro/nesp-agent-rules.git
+# 浅克隆才需要 --unshallow；非浅克隆去掉该参数
+git -C "$HOME/.team/baseline" fetch --no-tags origin
+git -C "$HOME/.team/baseline" switch -C team-baseline <完整提交SHA>
+```
+
+浅克隆把 `fetch` 改为 `git -C "$HOME/.team/baseline" fetch --unshallow --no-tags origin`。迁移后重新执行上面的拉取脚本。不要对含有本地修改的目录执行迁移。
+
 ## 2. 自检并补齐
 
 ```bash
@@ -80,8 +93,8 @@ bash ~/.team/baseline/scripts/apply.sh
    - **Claude Code**：`claude plugin install superpowers --marketplace obra/superpowers-marketplace -y`；或在 Claude Code 里 `/plugin marketplace add obra/superpowers-marketplace`、`/plugin install superpowers@superpowers-marketplace`
    - **Codex**：`codex plugin marketplace add obra/superpowers`，然后 `codex plugin add superpowers@superpowers-dev`；或在 Codex 里 `/plugins` → 搜 `superpowers` → Install Plugin
    - **OpenCode**：`opencode plugin 'superpowers@git+https://github.com/obra/superpowers.git' -g`；或按官方 https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md
-   - **Gemini CLI**（盲写未实测）：`gemini extensions install https://github.com/obra/superpowers`
-   - **Qwen Code**（盲写未实测）：`qwen extensions install obra/superpowers`（按提示选择 `superpowers`）
+   - **Gemini CLI**（仅报告未实测，以下官方命令仅供人工参考）：`gemini extensions install https://github.com/obra/superpowers`
+   - **Qwen Code**（仅报告未实测，以下官方命令仅供人工参考）：`qwen extensions install obra/superpowers`（按提示选择 `superpowers`）
 3. 不要伪造成功；不要用未经验证的镜像或脚本替代。
 
 ## 5. 红线（不能做）

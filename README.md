@@ -14,11 +14,11 @@
 
 `BOOTSTRAP.md` 里的具体命令、红线与手动兜底由 agent 读取后执行；它会先把本仓库克隆（或更新）到 `~/.team/baseline`。执行完**新开一个会话**（或重启客户端）生效。
 
-正式推广将链接中的 `main` 换成已审核的完整提交 SHA。main 适合试用。固定团队仓库版本不会固定上游插件，暂不自动升级已安装插件。回退到较老版本需要单独审核，禁止强制重置。
+正式接入或项目采用时，把链接中的 `main` 换成已审核/项目批准的完整提交 SHA；`main` 仅适合试用。固定团队仓库版本不会固定上游插件，暂不自动升级已安装插件。回退到较老版本需要单独审核，禁止强制重置。本机已有旧 hgit 克隆或浅克隆时，按 `BOOTSTRAP.md` 的“旧 hgit 克隆一次性迁移”处理后再接入。
 
 ## BOOTSTRAP.md 会做什么
 
-1. 拉取（或更新）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
+1. 拉取（或更新；旧 hgit 克隆先按 `BOOTSTRAP.md` 的迁移说明处理）本仓库到 `~/.team/baseline`（该目录视为只读，不要手动修改）
 2. 运行 `scripts/doctor.sh` 做只读检测（本机 agent、基线项状态、用户级受管区块）
 3. 运行 `scripts/apply.sh`，只对**缺失项**执行官方 CLI 安装（当前只有 superpowers）：
    - Claude Code / Codex / OpenCode：官方 CLI 自动安装，已在本机实测
@@ -46,14 +46,17 @@ nesp-agent-rules/
 │   ├── claude-code.md
 │   ├── codex.md
 │   ├── opencode.md
-│   ├── gemini-cli.md      # 盲写，未实测
-│   ├── qwen-code.md       # 盲写，未实测
-│   ├── other-agents.md    # superpowers 官方支持的其它 agent（盲写，暂不自动处理）
+│   ├── gemini-cli.md      # 仅报告，未实测
+│   ├── qwen-code.md       # 仅报告，未实测
+│   ├── other-agents.md    # superpowers 官方支持的其它 agent（未实测，暂不自动处理）
 │   └── others.md          # MiniMax / ZCode / Trae：仅探测，报告 unknown
-└── scripts/
-    ├── lib.sh             # 公共检测函数
-    ├── doctor.sh          # 只读体检（表格 / --json；退出码 0/1/2）
-    └── apply.sh           # 补齐缺失项 + 追加受管区块（备份、只增、幂等）
+├── scripts/
+│   ├── lib.sh             # 公共检测函数
+│   ├── doctor.sh          # 只读体检（表格 / --json；退出码 0/1/2）
+│   └── apply.sh           # 补齐缺失项 + 追加受管区块（备份、只增、幂等）
+└── tests/
+    ├── test_setup.py      # 隔离 HOME/PATH 的安装自测
+    └── behavior.md        # 新会话行为验收
 ```
 
 ## 原则
@@ -68,7 +71,7 @@ nesp-agent-rules/
 
 - 基线项：仅 `superpowers`
   - 已实测：Claude Code / Codex / OpenCode
-  - 盲写未实测：Gemini CLI / Qwen Code（命令取自 superpowers 官方 README）
+  - 仅报告未实测：Gemini CLI / Qwen Code（不自动安装或写区块；命令取自 superpowers 官方 README，仅作人工参考）
   - superpowers 官方支持的其它 agent（Antigravity / Cursor / Devin CLI / Factory Droid / GitHub Copilot CLI / Grok Build CLI / Kimi Code / Pi / Hermes Agent / Muse）：见 `clients/other-agents.md`，暂不自动处理
 - 受管区块写入：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.config/opencode/AGENTS.md`
 - MiniMax、ZCode、Trae 等：只探测，`unknown`，不写任何配置
@@ -94,7 +97,7 @@ nesp-agent-rules/
 ## 更新与维护
 
 - 修改基线（新增基线项、改 global 规范）走 PR；合并后对 agent 说上文那句话即可（按 BOOTSTRAP 固定版本并仅快进更新）。
-- 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`；盲写候选见 `clients/other-agents.md`。
+- 客户端适配细节见 `clients/`；未适配客户端见 `clients/others.md`；未实测候选见 `clients/other-agents.md`。
 
 ## 验收
 

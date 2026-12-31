@@ -33,14 +33,14 @@ items:
         pointer: ~/.config/opencode/AGENTS.md
         doc: clients/opencode.md
       gemini-cli:
-        verified: false  # 盲写：命令取自 superpowers README，未在真实 Gemini CLI 上实测
+        verified: false  # 未实测（仅报告）：命令取自 superpowers README，未在真实 Gemini CLI 上实测
         detect: 'gemini extensions list 含 superpowers，或 ~/.gemini/extensions/ 下存在 superpowers 扩展'
         install:
           - gemini extensions install https://github.com/obra/superpowers
         pointer: ~/.gemini/GEMINI.md
         doc: clients/gemini-cli.md
       qwen-code:
-        verified: false  # 盲写：命令取自 superpowers README，未在真实 Qwen Code 上实测
+        verified: false  # 未实测（仅报告）：命令取自 superpowers README，未在真实 Qwen Code 上实测
         detect: 'qwen extensions list 含 superpowers，或 ~/.qwen/extensions/ 下存在 superpowers 扩展'
         install:
           - qwen extensions install obra/superpowers
@@ -51,7 +51,7 @@ items:
       - zcode
       - trae
 
-# 盲写候选：superpowers 官方 README 有官方安装方式，但本机未实测、用户级指令入口未确认；
+# 未实测候选：superpowers 官方 README 有官方安装方式，但本机未实测、用户级指令入口未确认；
 # 脚本暂不自动处理（不猜路径、不写配置），详见 clients/other-agents.md。
 unverified_clients:
   - id: antigravity
